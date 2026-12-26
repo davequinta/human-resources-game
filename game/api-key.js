@@ -1,26 +1,27 @@
 'use strict';
-// The iPhone app and this one read the key from the same file, which git ignores.
+// Reads the Presage key from .env, or from the file the iPhone app uses. Git ignores both.
 const fs = require('fs');
 const path = require('path');
 
-const KEY_FILE = path.join(__dirname, '..', 'prueba-presage', 'Config', 'Secrets.xcconfig');
-const PLACEHOLDER = 'PEGA_TU_KEY_AQUI';
+const ROOT = path.join(__dirname, '..');
+const KEY_FILES = [path.join(ROOT, '.env'), path.join(ROOT, 'iphone-probe', 'Config', 'Secrets.xcconfig')];
+const PLACEHOLDERS = ['PASTE_YOUR_KEY_HERE', 'PEGA_TU_KEY_AQUI'];
 
 function parseApiKey(text) {
-    for (const line of text.split(/\r?\n/)) {
-        const match = line.replace(/\/\/.*$/, '').match(/^\s*PRESAGE_API_KEY\s*=\s*(.*?)\s*$/);
-        if (match && match[1] && match[1] !== PLACEHOLDER) return match[1];
-    }
-    return null;
+    const [, key] = text.match(/^[ \t]*PRESAGE_API_KEY[ \t]*=[ \t]*["']?([^"'\s]+)/m) || [];
+    return !key || PLACEHOLDERS.includes(key) ? null : key;
 }
 
-function readApiKey(file = KEY_FILE) {
-    try {
-        return parseApiKey(fs.readFileSync(file, 'utf8'));
-    } catch (err) {
-        if (err.code === 'ENOENT') return null;
-        throw err;
+function readApiKey(files = KEY_FILES) {
+    for (const file of files) {
+        try {
+            const key = parseApiKey(fs.readFileSync(file, 'utf8'));
+            if (key) return key;
+        } catch (err) {
+            if (err.code !== 'ENOENT') throw err;
+        }
     }
+    return null;
 }
 
 module.exports = { readApiKey, parseApiKey };

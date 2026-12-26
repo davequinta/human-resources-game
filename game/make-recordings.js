@@ -26,7 +26,7 @@ const REAL_KEY_LENGTH = 30; // anything shorter is still the placeholder
 
 async function readKey() {
     const text = await fs.readFile(ENV_FILE, 'utf8').catch(() => '');
-    const [, key = ''] = text.match(/^ELEVENLABS_API_KEY\s*=\s*["']?([^"'\s]*)/m) || [];
+    const [, key = ''] = text.match(/^ELEVENLABS_API_KEY[ \t]*=[ \t]*["']?([^"'\s]*)/m) || [];
     if (key.length < REAL_KEY_LENGTH) throw new Error(`Put your ElevenLabs API key in ${ENV_FILE}, after ELEVENLABS_API_KEY=`);
     return key;
 }

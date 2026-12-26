@@ -19,7 +19,7 @@ const ERROR_HELP = {
     [SmartSpectraErrorCode.kMetricNotAuthorized]: 'Your plan does not include one of these metrics. Uncheck Micromotion first, then EDA or Pulse, and try again.',
     [SmartSpectraErrorCode.kInputUnavailable]: 'The camera could not be used.',
 };
-const MISSING_KEY = 'Your API key is missing. Open prueba-presage/Config/Secrets.xcconfig, replace PEGA_TU_KEY_AQUI with your key (no quotes), save, and press Start again.';
+const MISSING_KEY = 'Your API key is missing. Copy .env.example to .env in the main folder, put your key after PRESAGE_API_KEY=, save, and press Start again.';
 const CAMERA_DENIED = 'macOS did not allow the camera. Turn it on in System Settings > Privacy & Security > Camera, for the app you ran this from.';
 
 let sdk = null;

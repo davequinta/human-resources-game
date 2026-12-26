@@ -6,3 +6,5 @@ DerivedData/
 __pycache__/
 Secrets.xcconfig
 .env
+# Installed from skills-lock.json
+.agents/

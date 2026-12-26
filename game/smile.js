@@ -2,7 +2,7 @@
 // Turns the mouth into a smile size: 0 is this person's serious face, 100 their big smile.
 // Knows nothing about the screen or the camera. Times are in seconds.
 
-// From one face only (docs/pruebas.md). How much the mouth widens and its corners rise in a big smile.
+// From one face only (docs/presage-tests.md). How much the mouth widens and its corners rise in a big smile.
 const BIG_SMILE = { width: 0.18, cornerLift: 0.09 };
 const LEVELS = [20, 40, 75];
 const COUNTS_AS_SMILE = LEVELS[1];

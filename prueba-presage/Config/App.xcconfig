@@ -1,2 +1,0 @@
-// El signo ? evita que falle si todavía no existe el archivo con tu key.
-#include? "Secrets.xcconfig"

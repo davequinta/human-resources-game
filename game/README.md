@@ -8,7 +8,7 @@ This is one call of under two minutes, a prototype to test on people. The mouth 
 
 Needs an Apple Silicon Mac, Node.js 22 or newer, a camera and internet. No Xcode.
 
-1. Put your Presage API key in `../prueba-presage/Config/Secrets.xcconfig`, replacing `PEGA_TU_KEY_AQUI`. No quotes. Git ignores that file. If it does not exist, copy `Secrets.example.xcconfig` in the same folder.
+1. Put your Presage API key in `../.env`, after `PRESAGE_API_KEY=`. If that file does not exist, copy `../.env.example`. Git ignores it.
 2. From this folder:
 
    ```
@@ -28,7 +28,7 @@ The game says what gesture it saw, never how you feel.
 
 ## Record the voice
 
-Uses ElevenLabs, model `eleven_v4`. Put your key in `../.env`, after `ELEVENLABS_API_KEY=`. Git ignores that file.
+Uses ElevenLabs, model `eleven_v4`. The recordings are already in the repo, so you only need this to change them. Put your key in `../.env`, after `ELEVENLABS_API_KEY=`.
 
 ```
 npm run voices -- list                 your plan and the voices it can use

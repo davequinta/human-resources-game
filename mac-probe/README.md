@@ -6,7 +6,7 @@ Shows live what the Presage SmartSpectra SDK reads from the Mac camera: all eigh
 
 Needs an Apple Silicon Mac and Node.js 22 or newer. No Xcode.
 
-1. Put your API key in `../prueba-presage/Config/Secrets.xcconfig`, replacing `PEGA_TU_KEY_AQUI`. No quotes. Git ignores that file. If it does not exist, copy `Secrets.example.xcconfig` in the same folder.
+1. Put your Presage API key in `../.env`, after `PRESAGE_API_KEY=`. If that file does not exist, copy `../.env.example`. Git ignores it.
 2. From this folder:
 
    ```
