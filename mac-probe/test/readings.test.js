@@ -225,9 +225,8 @@ test('survives empty payloads and the summary says what is missing', () => {
     assert.match(r.summary(99), /Pulse: no data/);
 });
 
-test('reads the key from .env or the xcconfig file', () => {
-    assert.equal(parseApiKey('// note\nPRESAGE_API_KEY = abc123 // mine\n'), 'abc123');
-    assert.equal(parseApiKey('PRESAGE_API_KEY = PASTE_YOUR_KEY_HERE'), null);
+test('reads the key from .env', () => {
+    assert.equal(parseApiKey('# note\nPRESAGE_API_KEY=abc123 # mine\n'), 'abc123');
     assert.equal(parseApiKey('PRESAGE_API_KEY ='), null);
-    assert.equal(readApiKey(['/does/not/exist']), null);
+    assert.equal(readApiKey('/does/not/exist'), null);
 });

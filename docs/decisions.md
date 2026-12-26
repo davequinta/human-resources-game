@@ -30,4 +30,4 @@ You clicked on the free cruise and nobody else did. An earlier version said you 
 
 ## Dropped ideas
 
-The call (a stranger made of your own face landmarks), BeatBid (an auction run by your pulse, which gave the iPhone test app its name) and MatchFrame (matching a pose between takes).
+The call (a stranger made of your own face landmarks), BeatBid (an auction run by your pulse) and MatchFrame (matching a pose between takes).

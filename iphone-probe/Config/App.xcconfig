@@ -1,2 +1,0 @@
-// The ? keeps the build from failing if the file with your key doesn't exist yet.
-#include? "Secrets.xcconfig"

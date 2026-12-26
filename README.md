@@ -74,7 +74,6 @@ What the SDK read well and what it did not is in [docs/presage-tests.md](docs/pr
 | [`game/`](game) | The game: Electron, Three.js and the SmartSpectra Node SDK. Its [README](game/README.md) explains the code |
 | [`mac-probe/`](mac-probe) | A test tool that shows live everything Presage reads |
 | [`docs/`](docs) | The [design and script](docs/game-design.md), the [Presage tests](docs/presage-tests.md), the [decisions](docs/decisions.md), [how to playtest it](docs/playtest.md) and the [rest of the story](docs/full-story.md), not built yet |
-| [`iphone-probe/`](iphone-probe), [`script/`](script), [`docs/iphone-script.md`](docs/iphone-script.md) | The first version, planned for iPhone. Not part of the game |
 
 ## Tests
 

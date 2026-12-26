@@ -57,7 +57,6 @@ The last one takes about 1,250 characters and needs ffmpeg, which makes a second
 | `scene-3d.js` | Puts the 3D scene on screen, with [Three.js](https://threejs.org) |
 | `alien.js`, `ship.js` | What the alien and the ship look like |
 | `motion.js`, `food.js` | How they move, and how the food falls |
-| `scene.js` | The first version, flat. Not used |
 | `face.js` | The camera and Presage |
 | `voice.js`, `clip-player.js` | Say the lines aloud |
 | `make-recordings.js` | Records the lines with ElevenLabs |
