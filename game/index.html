@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<title>A Smile Means ___</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="bait">
+<canvas id="scene" aria-hidden="true"></canvas>
+<section id="bait">
+  <p id="congratulations">Congratulations!</p>
+  <p>You are visitor number 1,000,000 and you have won a</p>
+  <p id="prize">FREE CRUISE</p>
+  <button id="claim">Claim my free cruise</button>
+  <p id="fine-print">Ship may vary. Planet may vary.</p>
+</section>
+<pre id="terminal"></pre>
+<button id="skip" class="quiet">Skip</button>
+
+<header>
+  <button id="hang-up" class="quiet">Hang up</button>
+  <p id="hint" role="status"></p>
+  <video id="self" muted playsinline aria-label="Your camera"></video>
+</header>
+
+<main>
+  <section id="ringing">
+    <h1>Incoming video call</h1>
+    <p>Unknown caller. It's about your cruise.</p>
+    <div class="buttons">
+      <button id="answer" class="primary">Answer</button>
+      <button id="not-now">Not now</button>
+    </div>
+    <p class="small">Your camera turns on only if you answer. It reads how your mouth and eyes move, with Presage SmartSpectra. The game doesn't save video or readings.</p>
+    <label class="small">Camera <select id="camera-select"></select></label>
+    <p id="error" role="alert" hidden></p>
+  </section>
+
+  <section id="calling">
+    <p id="subtitle" aria-live="polite"></p>
+    <div id="choices" class="buttons"></div>
+  </section>
+
+  <section id="ended">
+    <h1 id="ended-title">Call ended</h1>
+    <div class="buttons"><button id="again" class="primary">Call back</button></div>
+    <details id="notes" class="small">
+      <summary>Test notes</summary>
+      <pre id="notes-text"></pre>
+      <button id="copy" class="quiet">Copy notes</button>
+    </details>
+  </section>
+</main>
+<script src="dist/renderer.js"></script>
+</body>
+</html>

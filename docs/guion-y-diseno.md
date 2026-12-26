@@ -349,20 +349,9 @@ La Tierra, hecha de puntos, desaparece. La tarjeta dice **EARTH: GONE**.
 
 Si decís que sí: *Thank you. I’m new at faces.* Si decís que no: *Then it wasn’t. You’d know.* Si del todo no te puede ver: *I can’t see you well enough today. That’s my window, not your face. ... Find a light, and call me back.*
 
-## Qué falta y horario
+## Qué falta
 
-El reto cierra el **lunes 28 a la 1:59 AM** de El Salvador. Para llegar tranquilo, el sí a la app tendría que salir el sábado 26 antes de las 10 AM.
-
-| Cuándo | Claude | Vos |
-| --- | --- | --- |
-| Tu sí, a más tardar sáb 26, 10 AM | Arranca la app con voz temporal del iPhone | Sacar la key de Presage y correr la prueba de expresiones |
-| Sáb 26, hasta las 3 PM | Primera versión jugable: escenas 1 a 3 | Compilarla y pegar errores |
-| Sáb 26, 3 PM: decisión | Si lee tu sonrisa o tu parpadeo, seguimos | Si no lee ninguno, paramos |
-| Sáb 26, tarde | El resto de escenas y finales, y el script de voces | Escoger la voz y generar los audios |
-| Sáb 26, 9 PM | Ajusta lo que no dio risa | Que la jueguen 2 adultos sin explicarles nada |
-| Dom 27, mediodía | README y borrador del post | Probar la versión final |
-| Dom 27, 1 a 5 PM | Guion y subtítulos del video | Grabarte jugando dos partidas |
-| Dom 27, 8 PM | Revisa que el repo no lleve keys y que el post cumpla | Hacer público el repo y publicar |
+El reto cierra el **lunes 28 a la 1:59 AM** de El Salvador.
 
 El domingo también cierra la inscripción de FrontierOR, a las 10:59 PM.
 

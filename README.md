@@ -19,7 +19,7 @@ Te videollama un alien. Le enseñás qué significa tu sonrisa (Friend, Danger o
 
 | Carpeta | Qué es |
 | --- | --- |
-| [`docs/guion-y-diseno.md`](docs/guion-y-diseno.md) | La historia, las reglas, el guion escena por escena, el horario y las fuentes |
+| [`docs/guion-y-diseno.md`](docs/guion-y-diseno.md) | La historia, las reglas, el guion escena por escena, lo que falta y las fuentes |
 | [`docs/decisiones.md`](docs/decisiones.md) | Qué se decidió, por qué, y qué se descartó |
 | [`docs/pruebas.md`](docs/pruebas.md) | Qué hay que comprobar de Presage y dónde anotar los resultados |
 | [`guion/`](guion) | El guion como datos (`guion.json`) y un script que recorre todos los caminos |
@@ -41,5 +41,5 @@ python3 guion/revisar_guion.py
 El reto pide repo público al entregar.
 
 - Que ninguna key esté en los archivos ni en el historial.
-- Decidir si `docs/decisiones.md` y el horario se quedan. Son notas internas, y lo que se borra después sigue en el historial.
+- Decidir si `docs/decisiones.md` se queda. Son notas internas, y lo que se borra después sigue en el historial.
 - Un README en inglés, con instrucciones para correrlo.

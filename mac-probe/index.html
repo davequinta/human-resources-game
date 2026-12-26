@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<title>Presage Probe</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Presage Probe</h1>
+  <span id="status">Stopped</span>
+  <span class="spacer"></span>
+  <button id="copy" disabled>Copy results</button>
+  <button id="toggle" class="primary">Start</button>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section>
+    <div id="camera">
+      <video id="video" muted playsinline></video>
+      <canvas id="mesh"></canvas>
+      <p id="hint">The camera turns on when you press Start.</p>
+    </div>
+    <div id="guide" hidden>
+      <span id="guide-left"></span>
+      <div><p id="guide-title" class="note"></p><p id="guide-text"></p><p id="guide-next" class="note"></p></div>
+    </div>
+    <fieldset id="options">
+      <legend>Setup</legend>
+      <label class="wide">Camera <select id="camera-select"></select></label>
+      <label class="wide">Guided test <select id="guide-select">
+        <option value="game">2. Smile, blinks, talking and jokes (2 min)</option>
+        <option value="signals">1. All signals, with your watch (2 min)</option>
+        <option value="">None, free use</option>
+      </select></label>
+      <label><input type="checkbox" value="face" checked> Face</label>
+      <label><input type="checkbox" value="cardio" checked> Pulse</label>
+      <label><input type="checkbox" value="breathing" checked> Breathing</label>
+      <label><input type="checkbox" value="eda" checked> EDA</label>
+      <label><input type="checkbox" value="micromotion"> Micromotion (glutes and knees)</label>
+    </fieldset>
+    <p class="note">With Pulse or Breathing on, the Presage SDK sends those numbers to Presage and its language model. Video is not sent.</p>
+    <h2>What the language model replied</h2>
+    <p id="insight">–</p>
+    <p class="note">Written by a language model. It can be wrong and it is not medical advice.</p>
+  </section>
+  <section class="panel">
+    <h2>Expression</h2>
+    <div id="expressions"></div>
+    <h2>Eyes and voice</h2>
+    <dl class="stats">
+      <div><dt>Eyes</dt><dd id="eyes">–</dd></div>
+      <div><dt>Blinks</dt><dd id="blinks">–</dd></div>
+      <div><dt>Longest closure</dt><dd id="closure">–</dd></div>
+      <div><dt>Talking</dt><dd id="talking">–</dd></div>
+    </dl>
+    <h2>Face shape, our own math from the landmarks</h2>
+    <dl class="stats four">
+      <div><dt>Mouth width</dt><dd id="mouth-width">–</dd></div>
+      <div><dt>Corner lift</dt><dd id="corner-lift">–</dd></div>
+      <div><dt>Mouth open</dt><dd id="mouth-open">–</dd></div>
+      <div><dt>Eye opening</dt><dd id="eye-opening">–</dd></div>
+      <div><dt>Brow height</dt><dd id="brow-height">–</dd></div>
+      <div><dt>Head tilt</dt><dd id="head-tilt">–</dd></div>
+      <div><dt>Head turn</dt><dd id="head-turn">–</dd></div>
+    </dl>
+    <h2>Body</h2>
+    <dl class="stats four">
+      <div><dt>Pulse</dt><dd id="pulse">–</dd></div>
+      <div><dt>Breathing</dt><dd id="breathing">–</dd></div>
+      <div><dt>EDA</dt><dd id="eda">–</dd></div>
+      <div><dt>HRV (RMSSD)</dt><dd id="hrv">–</dd></div>
+      <div><dt>SDNN</dt><dd id="sdnn">–</dd></div>
+      <div><dt>Mean NN</dt><dd id="meanNn">–</dd></div>
+      <div><dt>Baevsky</dt><dd id="baevsky">–</dd></div>
+    </dl>
+    <div class="waves">
+      <figure><canvas id="pulse-wave"></canvas><figcaption>Pulse wave</figcaption></figure>
+      <figure><canvas id="chest-wave"></canvas><figcaption>Chest wave</figcaption></figure>
+      <figure><canvas id="abdomen-wave"></canvas><figcaption>Abdomen wave</figcaption></figure>
+      <figure><canvas id="eda-wave"></canvas><figcaption>EDA wave</figcaption></figure>
+      <figure><canvas id="glutes-wave"></canvas><figcaption>Glutes micromotion</figcaption></figure>
+      <figure><canvas id="knees-wave"></canvas><figcaption>Knees micromotion</figcaption></figure>
+    </div>
+    <p class="note">Dimmed values are the ones Presage marks as unstable. This shows the gesture it sees, not how you feel, and it is not medical data.</p>
+  </section>
+</main>
+<script src="dist/renderer.js"></script>
+</body>
+</html>

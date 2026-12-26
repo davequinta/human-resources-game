@@ -1,0 +1,74 @@
+:root {
+  --night: #0B1420;
+  --jelly: #83CEB7;
+  --cream: #FFFDF0;
+  --ink: #132B35;
+  --blush: #ECBBB3;
+  --panel: 176px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--night);
+  color: var(--cream);
+  font: 17px/1.4 "Gill Sans", "Avenir Next", sans-serif;
+  user-select: none;
+}
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+/* The trap: the kind of ad nobody should click. Ugly on purpose. */
+#bait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 28px; text-align: center; background: repeating-conic-gradient(from 0deg at 50% 46%, #FFE14A 0 15deg, #FFC800 15deg 30deg); color: #1B1464; font: 700 21px/1.3 "Comic Sans MS", "Marker Felt", cursive; }
+body:not([data-screen="bait"]) #bait, [data-screen="bait"] #terminal { display: none; }
+#congratulations { font-size: 42px; color: #C4001A; transform: rotate(-4deg); }
+#prize { font-size: 64px; line-height: 1; color: #0A43C8; text-shadow: 3px 3px 0 #FFFFFF; }
+#claim { margin-top: 14px; padding: 18px 26px; border: 4px outset #FF8A8A; border-radius: 10px; background: #C4001A; color: #FFFFFF; font-size: 24px; }
+#claim:hover { background: #E0001E; }
+#claim:active { border-style: inset; }
+#claim:focus-visible { outline-color: #1B1464; }
+#fine-print { font-size: 14px; font-weight: 400; }
+
+/* Covers the ship until there is a call. */
+#terminal { position: fixed; inset: 0; padding: 30px 28px; background: var(--night); color: var(--jelly); font: 18px/1.75 "SF Mono", Menlo, monospace; white-space: pre-wrap; transition: opacity .5s, visibility .5s; }
+[data-screen="calling"] #terminal, [data-screen="ended"] #terminal { opacity: 0; visibility: hidden; }
+/* Leaves room for the button to hang up. */
+[data-screen="connecting"] #terminal, [data-screen="calling"] #terminal { padding-top: 72px; }
+#skip { position: fixed; top: 14px; right: 14px; }
+body:not([data-screen="breaking-in"]) #skip { display: none; }
+/* His last pose stays in view, so the title sits lower than the other screens. */
+#ended { padding-top: 26px; }
+
+header { position: fixed; inset: 14px 14px auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#self { width: 128px; height: 128px; object-fit: cover; border-radius: 64px; transform: scaleX(-1); background: var(--ink); }
+#hint { margin: 0 auto; padding: 7px 16px; border-radius: 18px; background: rgb(11 20 32 / .82); font-size: 17px; text-wrap: balance; }
+#hint:empty { visibility: hidden; }
+body:not([data-screen="connecting"], [data-screen="calling"]) header { display: none; }
+
+main { position: fixed; inset: auto 0 0; padding: 0 28px 26px; text-align: center; }
+/* The floor of the ship fades out behind the words. */
+[data-screen="calling"] main::before, [data-screen="ended"] main::before { content: ""; position: absolute; inset: -46px 0 0; z-index: -1; background: linear-gradient(rgb(11 20 32 / 0), rgb(11 20 32 / .72) 74px, rgb(11 20 32 / .9) 150px); }
+main section { display: none; }
+[data-screen="ringing"] #ringing, [data-screen="calling"] #calling, [data-screen="ended"] #ended { display: block; }
+#calling { height: calc(var(--panel) - 26px); padding-top: 12px; }
+
+h1 { font-size: 36px; font-weight: 600; line-height: 1.15; }
+#ringing > p:not(.small) { font-size: 20px; margin-top: 4px; }
+#subtitle { font-size: 26px; line-height: 1.3; min-height: 72px; text-wrap: balance; }
+.small { font-size: 14px; line-height: 1.45; color: #B9CBCB; max-width: 62ch; margin: 14px auto 0; }
+label.small { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+.buttons { display: flex; gap: 12px; justify-content: center; min-height: 52px; margin-top: 18px; }
+#calling .buttons { margin-top: 6px; }
+button { font: inherit; font-size: 19px; font-weight: 600; color: var(--cream); background: #24505A; border: 0; border-radius: 26px; padding: 12px 28px; cursor: pointer; }
+button:hover { background: #2F6570; }
+button.primary, #choices button { background: var(--jelly); color: var(--ink); }
+button.primary:hover, #choices button:hover { background: #9BDECA; }
+button.quiet { font-size: 15px; font-weight: 400; padding: 7px 15px; background: rgb(11 20 32 / .72); }
+button.quiet:hover { background: #24505A; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid var(--blush); outline-offset: 3px; }
+select { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid #367C81; border-radius: 8px; padding: 4px 8px; max-width: 230px; }
+
+#error { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: #5A2320; font-size: 15px; white-space: pre-line; user-select: text; }
+#notes summary { cursor: pointer; }
+#notes pre { font: inherit; text-align: left; white-space: pre-wrap; margin: 10px 0; user-select: text; }

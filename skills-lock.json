@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "using-smartspectra": {
+      "commit": "90f0cbb4018362ddf5e1a6c3ae2875e92e41861e",
+      "computedHash": "ce4a701c609914e3c39d52074c3fd277c49b7d956c6fd3f1f7d7bef9783a66c4",
+      "skillPath": ".agents/skills/using-smartspectra/SKILL.md",
+      "source": "Presage-Security/SmartSpectra",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
