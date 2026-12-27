@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Motion, mix } from './motion';
 import { FoodPile, KINDS } from './food';
+import { Encounter } from './encounter';
 import { Alien } from './alien';
 import { Ship, FoodView } from './ship';
 
@@ -23,6 +24,7 @@ class Scene {
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
+        this.encounter = new Encounter();
         this.world = new THREE.Scene();
         const surroundings = new THREE.PMREMGenerator(this.renderer);
         this.world.environment = surroundings.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -45,6 +47,7 @@ class Scene {
         const { v } = this.motion;
         Object.assign(v, { power: 1, light: 1, extraEyes: [1, 1, 1, 1], lamp: 1, alarm: 1, doors: 0.5, shield: 0.5, trays: 1, blink: 0.5 });
         this.pile.items = Array.from({ length: KINDS }, (_, kind) => ({ x: 0, y: 1, z: 1, r: 0.2, spinX: 0, spinZ: 0, turn: 0, kind }));
+        this.encounter.draw(this.renderer, 0, 0, 0, true);
         this.show(0);
         this.reset();
     }
@@ -66,7 +69,7 @@ class Scene {
         key.shadow.normalBias = 0.03;
         Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 4.4, bottom: -3.2, near: 1, far: 16 });
         add(new THREE.HemisphereLight('#BDEBE6', '#17404A', 1), 0.75, [0, 5, 0]);
-        // From the window, to draw the edge of the jelly.
+        // From the window, to draw the floating eye casings.
         add(new THREE.PointLight('#A6E4F2', 1, 7, 1.5), 9, [0.9, 3.3, -1.5], 0.7);
         add(new THREE.PointLight('#7FF0D8', 1, 4, 1.4), 1.6, [0, 0.3, 0.2]);
     }
@@ -100,15 +103,20 @@ class Scene {
         const dt = this.lastT === null ? 0 : Math.min(0.033, t - this.lastT);
         this.lastT = t;
         this.motion.update(state, t, dt);
-        this.pile.update(state && state.word === 'hungry' ? state.level : 0, dt);
+        this.pile.update(state && state.tracking !== false && state.word === 'hungry' ? state.level : 0, dt);
         this.show(t);
     }
 
     show(t) {
         this.fit();
         const { v, calm } = this.motion;
+        if (v.inDark) {
+            const closing = this.motion.wasPose === 'blinking' ? Math.min(1, v.blink * 1.12) : 0;
+            this.encounter.draw(this.renderer, t - this.motion.calledAt, v.scan, closing, calm, v.extras, 0, null, null, v.single);
+            return;
+        }
         const alienY = ALIEN_Y + v.bob;
-        this.alien.root.position.set(v.shake, alienY, v.near * 0.42);
+        this.alien.root.position.set(v.shake, alienY - 1.78 * v.duck, v.near * 0.42);
         this.alien.update(v, t, calm);
         this.ship.update(v, t, alienY);
         this.food.update(this.pile.items);
@@ -122,9 +130,18 @@ class Scene {
 
         // The camera breathes a little, so the room feels deep.
         const drift = calm ? 0 : 1;
+        const zoom = 1 + v.reveal * (calm ? 0 : 0.55) - v.shield * 0.08;
+        if (Math.abs(this.camera.zoom - zoom) > 0.0001) {
+            this.camera.zoom = zoom;
+            this.camera.updateProjectionMatrix();
+        }
         this.camera.position.set(Math.sin(t * 0.23) * 0.22 * drift + v.shake, VIEW.y + 0.12 + Math.sin(t * 0.31) * 0.08 * drift, VIEW.distance);
         this.camera.lookAt(0, VIEW.y, 0);
         this.renderer.render(this.world, this.camera);
+        if (v.reveal > 0 && v.power > 0.01) {
+            this.encounter.draw(this.renderer, t - this.motion.calledAt, 0, 0, calm, false,
+                1 - v.reveal, this.alien.eyes, this.camera, v.single);
+        }
     }
 }
 

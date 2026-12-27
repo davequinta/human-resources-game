@@ -109,8 +109,69 @@ test('food stays inside the room, on the floor and outside the alien', () => {
     }
 });
 
+test('the pilot demonstrates the shape without a measured or learned smile', () => {
+    const motion = new Motion(false);
+    run(motion, { ...calling, pose: 'demonstrating' }, 1);
+    assert.ok(motion.v.corners.every(lift => lift > 0.5));
+});
+
 test('the first level brings exactly one ration', () => {
     const pile = new FoodPile();
     for (let t = 0; t < 3; t += FRAME) pile.update(1, FRAME);
     assert.equal(pile.items.length, 1);
+});
+
+test('he dives fast and peeks out slowly once the player releases', () => {
+    const motion = new Motion();
+    const danger = { ...calling, word: 'danger', scene: 'challenge' };
+    let t = run(motion, { ...danger, level: 2 }, 0.3);
+    assert.ok(motion.v.duck > 0.9);
+    t = run(motion, danger, 0.3, t);
+    assert.ok(motion.v.duck > 0.45);
+    run(motion, danger, 2, t);
+    assert.ok(motion.v.duck < 0.05);
+});
+
+test('the opening stays isolated from the cabin until the light cue', () => {
+    for (const calm of [true, false]) {
+        const motion = new Motion(calm);
+        const opening = { ...calling, scene: 'contact', light: 0, eyes: 6 };
+        motion.update(opening, 0, 0);
+        assert.equal(motion.v.inDark, true);
+        let t = run(motion, opening, 5);
+        t = run(motion, { ...opening, pose: 'counting' }, 2, t);
+        t = run(motion, { ...opening, pose: 'blinking' }, 0.6, t);
+        assert.equal(motion.v.inDark, true);
+        assert.ok(motion.v.blink > 0.97);
+        const pair = { ...opening, eyes: 2, pose: 'listening' };
+        t = run(motion, pair, 0.4, t);
+        assert.equal(motion.v.extras, false);
+        assert.equal(motion.v.inDark, true);
+        const movie = { ...pair, scene: 'movie', light: 1 };
+        t = run(motion, movie, 0.5, t);
+        assert.equal(motion.v.inDark, false);
+        assert.ok(motion.v.reveal > 0 && motion.v.reveal < 1);
+        run(motion, movie, 1.5, t);
+        assert.equal(motion.v.reveal, 0);
+        motion.reset();
+        motion.update({ ...calling, scene: 'replay' }, 0, 0);
+        assert.equal(motion.v.inDark, false);
+    }
+});
+
+test('with one central eye, the four spare ones come out and he still has one', () => {
+    const motion = new Motion();
+    let t = run(motion, { ...calling, eyes: 1, restEyes: 1 }, 1);
+    assert.equal(motion.v.single, true);
+    t = run(motion, { ...calling, eyes: 6, restEyes: 1 }, 2, t);
+    assert.equal(motion.v.single, true);
+    assert.ok(motion.v.extraEyes.every((open) => open > 0.9));
+    run(motion, { ...calling, eyes: 6, restEyes: 2 }, 1, t);
+    assert.equal(motion.v.single, false);
+});
+
+test('he taunts with a bigger smile than his own, even in Danger', () => {
+    const motion = new Motion();
+    run(motion, { ...calling, pose: 'taunting', word: 'danger', hisSmile: 0.5 }, 1);
+    assert.ok(motion.v.corners[0] > 1.2, String(motion.v.corners[0]));
 });

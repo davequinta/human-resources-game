@@ -6,12 +6,14 @@ const { ClipPlayer } = require('./clip-player');
 const { Call, HungUp } = require('./call');
 const { play } = require('./story');
 const { typeLines, linesFor, written, BREAK_IN } = require('./terminal');
+const { Effects } = require('./effects');
+const effects = new Effects();
 const { Scene } = require('./scene-3d');
 
 const $ = (id) => document.getElementById(id);
 const now = () => performance.now() / 1000;
 // A face that blinks out for a moment should not bring up a message.
-const NO_FACE_SECONDS = 1.5;
+const NO_FACE_SECONDS = 0.25;
 const LOOKING_FOR_FACE = 'Looking for your face';
 // Long enough to read "found one" before the dark.
 const FOUND_ONE_SECONDS = 0.9;
@@ -19,6 +21,7 @@ const FOUND_ONE_SECONDS = 0.9;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const scene = new Scene($('scene'), reducedMotion);
 let current = null; // the call in progress: { call, reader, meter, voice, hint, connected, faceAt, onStage }
+let callNumber = 0; // full calls so far: each one brings other disguises
 let lastPose = null; // how he looked when a finished call ended
 
 function show(screen) {
@@ -45,6 +48,7 @@ function showTerminal(text) {
 
 /** They get into the computer. Only the first time: calling back goes straight to the call. */
 async function breakIn() {
+    effects.unlock();
     show('breaking-in');
     let skipped = reducedMotion;
     const skip = () => { skipped = true; };
@@ -60,6 +64,7 @@ async function breakIn() {
 function ring() {
     showTerminal(written(BREAK_IN));
     show('ringing');
+    effects.ring();
 }
 
 function describeNotes({ word, usedButton, sawBlink, scenes }) {
@@ -71,17 +76,46 @@ function describeNotes({ word, usedButton, sawBlink, scenes }) {
     ].join('\n');
 }
 
-async function answer() {
+function updateControls(state) {
+    const { word, scene, round, signal, tracking, simulated, prompt } = state;
+    $('prompt').classList.toggle('message', !!prompt && (scene === 'movie' || (scene === 'contact' && state.pose === 'listening') || (scene === 'first smile' && state.pose === 'startled')));
+    if ($('prompt').textContent !== (prompt || '')) $('prompt').textContent = prompt || '';
+    $('console').hidden = word !== 'danger' || scene === 'goodbye';
+    $('signal').hidden = !word || scene === 'goodbye';
+    const level = tracking ? signal || 0 : 0;
+    if ($('signal').dataset.level !== String(level)) $('signal').dataset.level = level;
+    const labels = word === 'danger' ? ['Clear', 'Alarm', 'Doors', 'Shield']
+        : word === 'hungry' ? ['Ready', 'Ration', 'Tray', 'Downpour'] : ['Mouth', 'Small', 'Smile', 'Big smile'];
+    const label = simulated ? 'Simulated' : tracking ? labels[level] : 'Waiting';
+    if ($('signal-label').textContent !== label) $('signal-label').textContent = label;
+    const alert = tracking && word === 'danger' && scene !== 'goodbye' ? level : 0;
+    if ($('spill').dataset.alert !== String(alert)) $('spill').dataset.alert = alert;
+    $('round').hidden = !round;
+    if (round) {
+        $('goal').textContent = word === 'danger' ? (round.progress * 3).toFixed(1) + ' / 3 s' : round.count + ' / 3 trays';
+        $('progress').hidden = word === 'hungry';
+        $('orders').hidden = word !== 'hungry';
+        if ($('orders').dataset.count !== String(round.count)) $('orders').dataset.count = round.count;
+        $('progress').value = round.progress;
+        $('timer').textContent = tracking ? Math.ceil(round.limit - round.elapsed) + 's' : 'Paused';
+    }
+}
+
+async function answer(replayWord = null) {
+    effects.unlock();
+    $('signal').hidden = true;
+    $('hint').textContent = '';
     $('error').hidden = true;
     const meter = new SmileMeter();
     const voice = new Voice(new ClipPlayer());
-    const session = { meter, voice, call: new Call({ meter, view, voice }), hint: '', connected: false, faceAt: null, onStage: false, problem: null };
+    const session = { meter, voice, call: new Call({ meter, view, voice, callNumber }), hint: '', connected: false, faceAt: null, onStage: false, problem: null };
     let finished = false;
     session.reader = new FaceReader({
         onMouth: (mouth) => {
             session.faceAt = now();
             meter.add(mouth, session.faceAt);
         },
+        onEyes: points => session.call.eyeReading.add(points, now()),
         onBlink: () => session.call.noticeBlink(),
         onHint: (text) => { session.hint = text; },
         onError: (err) => {
@@ -93,17 +127,23 @@ async function answer() {
     session.call.tick(now());
     view.subtitle('');
     view.choices([]);
+    const replayEyes = lastPose?.restEyes;
+    const replayForm = lastPose?.form;
     lastPose = null;
     show('connecting');
     try {
-        const firstFace = session.call.until(() => session.faceAt !== null, Infinity);
+        const firstFace = session.call.until(() => session.faceAt !== null, 30);
         const started = session.reader.start($('camera-select').value, $('self')).then(() => { session.connected = true; });
-        await Promise.race([started.then(() => firstFace), firstFace]);
+        if (!await Promise.race([started.then(() => firstFace), firstFace])) {
+            throw new Error('No face found. Check your camera and lighting, then answer again.');
+        }
         await session.call.rest(FOUND_ONE_SECONDS);
         scene.reset();
         session.onStage = true;
         show('calling');
-        await play(session.call);
+        if (!replayWord) callNumber++;
+        await play(session.call, replayWord, replayForm, replayEyes);
+        if (session.call.ended) throw new HungUp();
         finished = true;
     } catch (err) {
         // Presage can also complain because the player hung up while it was starting.
@@ -120,7 +160,13 @@ async function answer() {
         if (finished) lastPose = session.call.state;
         else scene.reset();
         $('ended-title').textContent = finished ? `A Smile Means ${TITLES[session.call.state.word]}` : 'Call ended';
-        $('notes').hidden = false;
+        const { word, won } = session.call.state;
+        $('retry').hidden = !finished;
+        if (finished) $('retry').textContent = 'Retry ' + TITLES[word] + (window.game.simulated ? '' : ' with camera');
+        $('outcome').textContent = !finished ? '' : word === 'danger'
+            ? (won ? 'He came out. Earth is safe.' : 'Earth is safe. He’s staying in the bubble.')
+            : (won ? 'Three trays served. Lunch is on Earth.' : 'All seven kitchens flooded the bridge.');
+        $('notes').hidden = !location.search.includes('debug');
         $('notes').open = false;
         $('notes-text').textContent = describeNotes(session.call.notes);
         show('ended');
@@ -141,6 +187,7 @@ function drawLoop() {
     const session = current;
     if (session) {
         session.call.tick(t);
+        if (session.onStage) updateControls(session.call.state);
         const hint = hintFor(session, t);
         if ($('hint').textContent !== hint) $('hint').textContent = hint;
     }
@@ -150,24 +197,31 @@ function drawLoop() {
     }
     const onStage = session && session.onStage;
     scene.draw(onStage ? { ...session.call.state, speaking: session.voice.speaking, loudness: session.voice.loudness } : lastPose, t);
+    effects.update(onStage ? session.call.state : null, t, scene.pile.impacts, session?.voice.speaking);
     requestAnimationFrame(drawLoop);
 }
 
 $('claim').addEventListener('click', breakIn, { once: true });
-$('answer').addEventListener('click', async () => {
-    $('answer').disabled = true;
+async function startCall(word) {
+    if (current || $('answer').disabled) return;
+    $('answer').disabled = $('retry').disabled = true;
     try {
-        await answer();
+        await answer(word);
     } finally {
-        $('answer').disabled = false;
+        $('answer').disabled = $('retry').disabled = false;
     }
-});
+}
+$('answer').addEventListener('click', () => startCall(null));
+$('retry').addEventListener('click', () => startCall(lastPose?.word));
 $('hang-up').addEventListener('click', () => {
     if (!current) return;
     current.call.hangUp();
     current.reader.stop();
 });
 $('not-now').addEventListener('click', () => {
+    $('retry').hidden = true;
+    $('outcome').textContent = '';
+    lastPose = null;
     $('ended-title').textContent = 'Maybe later';
     $('notes').hidden = true;
     show('ended');

@@ -7,6 +7,8 @@
   "scripts": {
     "build": "esbuild renderer.js --bundle --outfile=dist/renderer.js --platform=browser --format=iife --log-level=warning && esbuild preload.js --bundle --outfile=dist/preload.js --platform=node --external:electron --log-level=warning",
     "start": "npm run build && env -u ELECTRON_RUN_AS_NODE electron .",
+    "web": "node build-web.js --serve",
+    "build:web": "node build-web.js",
     "test": "node --test",
     "voices": "node make-recordings.js"
   },

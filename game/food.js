@@ -23,6 +23,7 @@ class FoodPile {
 
     /** `level` 0 to 3: one ration at 1, a downpour at 3. */
     update(level, dt) {
+        this.impacts = 0;
         if (level >= 1 && !this.items.length) this.drop(FIRST);
         this.due = level >= 3 ? this.due + dt * PER_SECOND : 0;
         for (; this.due >= 1; this.due--) {
@@ -57,6 +58,7 @@ class FoodPile {
         for (const item of items) {
             this.leaveAlien(item);
             if (item.y < item.r) {
+                if (item.vy < -1.4) this.impacts++;
                 item.y = item.r;
                 item.vy *= -0.28;
                 item.vx *= 0.9;

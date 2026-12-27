@@ -7,11 +7,13 @@ const BIG_SMILE = { width: 0.18, cornerLift: 0.09 };
 const LEVELS = [20, 40, 75];
 const COUNTS_AS_SMILE = LEVELS[1];
 const HELD_SECONDS = 0.4;
+// Below this, it may just be a face at rest. Three jokes without a smile reached 10 (docs/presage-tests.md).
+const SMALLEST_SMILE = LEVELS[0];
 // How far the size has to fall below a level before the ship lets go of it.
 const LEVEL_MARGIN = 8;
 
 const HISTORY_SECONDS = 6;
-const LOST_FACE_SECONDS = 0.5;
+const LOST_FACE_SECONDS = 0.25;
 const SMOOTHING_FRAMES = 5;
 
 const SERIOUS_SECONDS = 1;
@@ -69,6 +71,10 @@ class SmileMeter {
         else if (this.smilingSince === null) this.smilingSince = t;
     }
 
+    get lastSampleTime() {
+        return this.frames.at(-1)?.t;
+    }
+
     seesFaceAt(t) {
         return this.frames.length > 0 && t - this.frames.at(-1).t <= LOST_FACE_SECONDS;
     }
@@ -85,7 +91,7 @@ class SmileMeter {
     }
 
     isSmilingAt(t) {
-        return this.seesFaceAt(t) && this.smilingSince !== null && t - this.smilingSince >= HELD_SECONDS;
+        return this.seesFaceAt(t) && this.smilingSince !== null && this.frames.at(-1).t - this.smilingSince >= HELD_SECONDS;
     }
 
     /** Uses the last second as the serious face, only if it was serious and still. */
@@ -118,7 +124,13 @@ class SmileMeter {
 
     /** Adjusts the scale to someone whose smile peaked at `size`. Limited, because they may have held back. */
     learnBigSmile(size) {
-        this.scale = clamp(this.scale * size / 100, 0.7, 1.4);
+        this.scale = clamp(this.scale * size / 100, Math.min(0.7, this.scale), 1.4);
+    }
+
+    /** For someone asked to smile who never reached a smile that counts: makes theirs land above it. */
+    learnSmallSmile(size) {
+        if (size < SMALLEST_SMILE || size >= COUNTS_AS_SMILE) return;
+        this.scale = Math.max(0.5, this.scale * size / 60);
     }
 }
 

@@ -7,7 +7,7 @@ const COPY_DELAYS = [0.35, 0.5];
 const COPY_SHARES = [1, 0.55];
 const BLINK_SECONDS = 0.2;
 
-const LEAN_IN = { staring: 0.5, counting: 0.9, blinking: 0.4, listening: 0.25, waiting: 0.8, copying: 0.75, showing: 0.6, startled: -1.1, aside: -0.1, puzzled: 0.1, smiling: 0.6 };
+const LEAN_IN = { taunting: 1.1, demonstrating: 0.75, staring: 0.5, counting: 0.9, blinking: 0.4, listening: 0.25, waiting: 0.8, copying: 0.75, showing: 0.6, startled: -1.1, aside: -0.1, puzzled: 0.1, smiling: 0.6 };
 const TILT = { listening: 0.09, waiting: -0.04, copying: -0.05, showing: 0.13, startled: -0.03, aside: 0.05, puzzled: -0.12, smiling: 0.1 };
 // How far the eyelids come down when nothing else happens, 0 to 1.
 const LIDS = { counting: 0.24, waiting: 0.08, copying: 0.06, aside: 0.2 };
@@ -20,7 +20,7 @@ const mix = (a, b, share) => a + (b - a) * share;
 /** Moves toward a target at the same speed on any frame rate. */
 const ease = (from, to, speed, dt) => mix(from, to, 1 - Math.exp(-speed * dt));
 
-/** A value on a spring: it overshoots and settles, like jelly. */
+/** A value on a spring: it overshoots and settles, with a little bounce. */
 class Spring {
     constructor(stiffness, damping) {
         Object.assign(this, { stiffness, damping, value: 0, speed: 0 });
@@ -52,8 +52,9 @@ class Motion {
         this.wobble = new Spring(95, 5.5);
         this.pops = Array.from({ length: EXTRA_EYES }, () => new Spring(210, 15));
         this.calledAt = null;
+        this.unmaskAt = null;
         this.v = {
-            power: 0, light: 0, lamp: 0, alarm: 0, doors: 0, shield: 0, trays: 0, joy: 0, fear: 0, talk: 0,
+            slime: 0, retro: 0, visitor: 0, beacon: 0, hive: 0, power: 0, light: 0, inDark: false, reveal: 0, duck: 0, lamp: 0, alarm: 0, doors: 0, shield: 0, trays: 0, joy: 0, fear: 0, talk: 0,
             corners: [0, 0], blush: 0, lookX: 0, lookY: 0, scan: 0, lids: 0, blink: 1, extraEyes: Array(EXTRA_EYES).fill(0),
             bob: 0, stretch: 0, near: 0, turn: 0, tilt: 0, nod: 0, wobble: 0, shake: 0,
         };
@@ -68,16 +69,34 @@ class Motion {
 
         v.power = ease(v.power, state ? 1 : 0, state ? 2.5 : 6, dt);
         v.light = ease(v.light, s.light, 2.2, dt);
+        const dark = (s.scene === 'contact' || s.scene === 'movie') && s.light === 0;
+        for (const form of ['slime', 'retro', 'visitor', 'beacon', 'hive']) {
+            const target = Number(s.form === form);
+            const weight = ease(v[form], target, this.calm ? 10 : 6, dt);
+            v[form] = Math.abs(target - weight) < 0.002 ? target : weight;
+        }
+        // The spare eyes come and go. The central one stays single for the whole call.
+        v.single = (s.restEyes || s.eyes) === 1;
+        v.extras = s.eyes === 6;
+        v.inDark = dark;
+        if (dark) this.unmaskAt = t;
+        const elapsed = this.unmaskAt === null ? Infinity : t - this.unmaskAt;
+        v.reveal = 1 - clamp(elapsed / (this.calm ? 0.85 : 1.85));
+        // He dives behind the console much faster than he dares to peek out.
+        const hide = danger >= 2 && s.scene !== 'goodbye';
+        v.duck = ease(v.duck, hide ? 1 : 0, hide ? 11 : 1.7, dt);
         v.lamp = ease(v.lamp, danger >= 1 ? 1 : 0, 9, dt);
         // About once per second: well under the rate that can trigger seizures.
         v.alarm = v.lamp * (this.calm ? 0.8 : 0.5 + 0.5 * Math.sin(t * 6.3));
         v.doors = ease(v.doors, danger >= 2 ? 1 : 0, 7, dt);
         v.shield = ease(v.shield, danger >= 3 ? 1 : 0, 6, dt);
         v.trays = ease(v.trays, hungry >= 2 ? 1 : 0, 6, dt);
-        v.joy = ease(v.joy, hungry / 3, 6, dt);
-        v.fear = ease(v.fear, Math.max(danger / 3, s.pose === 'startled' ? 0.55 : 0), 8, dt);
+        const flooded = s.word === 'hungry' && s.won === false;
+        v.joy = ease(v.joy, flooded ? 0 : hungry / 3, 6, dt);
+        v.fear = ease(v.fear, Math.max(flooded ? 0.85 : danger / 3, s.pose === 'startled' ? 0.55 : 0), 8, dt);
         v.talk = ease(v.talk, this.mouthOpening(s, t), 26, dt);
         v.bob = Math.sin(t * 1.5) * (this.calm ? 0.02 : 0.09);
+        if (dark) v.bob = 0;
         v.shake = this.calm ? 0 : v.shield * 0.022 * Math.sin(t * 47);
 
         this.moveBody(s, t, dt);
@@ -93,7 +112,7 @@ class Motion {
 
     moveBody(s, t, dt) {
         const { v } = this;
-        // A jump in level, or a new pose, makes the jelly wobble.
+        // A jump in level, or a new pose, makes the pilot wobble.
         if (s.level > this.wasLevel) {
             this.stretch.speed += (s.word === 'danger' ? 2.6 : 1.7) * (s.level - this.wasLevel);
             this.wobble.speed += 5;
@@ -107,7 +126,7 @@ class Motion {
 
         const joyHop = this.calm ? 0 : v.joy * 0.05 * Math.sin(t * 9);
         v.stretch = clamp(this.stretch.update(v.fear * 0.14 + joyHop + v.talk * 0.025, dt), -0.2, 0.3);
-        v.near = this.near.update((LEAN_IN[s.pose] || 0) - v.fear * 0.5, dt);
+        v.near = this.near.update((LEAN_IN[s.pose] || 0) - v.fear * 0.9 - v.duck, dt);
         const counting = s.pose === 'counting' ? 0.12 * Math.sign(Math.sin(t * 2.1)) : 0;
         v.turn = this.turn.update(s.pose === 'aside' ? -0.85 : counting + (s.pose === 'staring' ? 0 : Math.sin(t * 0.7) * 0.05), dt);
         v.tilt = this.tilt.update((TILT[s.pose] || 0) + Math.sin(t * 0.9) * 0.02, dt);
@@ -125,7 +144,7 @@ class Motion {
                 : { x: 0, y: 0, until: t + 2 + Math.random() * 2.5 });
         }
         v.lookX = ease(v.lookX, s.pose === 'aside' ? -0.8 : glance.x, 16, dt);
-        const down = hungry >= 1 ? -0.55 : 0;
+        const down = hungry >= 1 ? -0.55 : v.duck * 0.8;
         // He tries to see his own mouth.
         v.lookY = ease(v.lookY, s.pose === 'puzzled' ? -0.95 : down + glance.y, 14, dt);
         // While he counts, each eye checks something different.
@@ -149,6 +168,9 @@ class Motion {
             let lift = 0;
             // Once it means Danger, he does not dare copy it.
             if (s.pose === 'copying' && s.word !== 'danger') lift = clamp(sizeBefore(delay) / 100, 0, 1.5) * COPY_SHARES[i];
+            // The exception: he tries to win the round by making the player laugh.
+            if (s.pose === 'taunting') lift = 1.5;
+            if (s.pose === 'demonstrating') lift = 1.1 * COPY_SHARES[i];
             if (s.pose === 'showing' || s.pose === 'smiling') lift = s.hisSmile * COPY_SHARES[i];
             this.v.corners[i] = ease(this.v.corners[i], lift, 9, dt);
         });

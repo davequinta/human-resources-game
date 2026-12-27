@@ -134,3 +134,9 @@ test('turns the size into a level that does not flicker at the edge', () => {
     assert.equal(levelFor(31, 2), 1);
     assert.equal(levelFor(null, 3), 0);
 });
+
+test('a stale sample cannot complete the hold', () => {
+    const { meter, t } = readyMeter();
+    const end = hold(meter, t, 0.35, 90);
+    assert.equal(meter.isSmilingAt(end + 0.18), false);
+});

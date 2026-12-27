@@ -9,7 +9,7 @@ const { allParts, clipName, DIRECTIONS, scriptFor } = require('../recordings');
 
 test('finds every line of the story, whatever the player answers', async () => {
     const parts = await allParts();
-    for (const expected of ['Is this Earth', 'potato', 'free cruise', 'Nobody else did', "That's one vote", 'With your eyes', 'put some away', 'Everybody act normal', 'practice waiting', 'Shields at maximum', 'seven kitchens', 'Danger to you', 'Stay hungry']) {
+    for (const expected of ['Is this Earth', 'free cruise', 'say hello, or attack', 'counting your eyes', 'Is that a signal', 'Let me try', 'put some away', 'Everybody act normal', 'Shields at maximum', 'seven kitchens', 'Danger to you', 'Stay hungry']) {
         assert.ok(parts.some((part) => part.includes(expected)), expected);
     }
     assert.equal(new Set(parts).size, parts.length);

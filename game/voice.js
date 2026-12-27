@@ -2,7 +2,7 @@
 // Says the alien's lines: the recording if there is one, a voice already on the Mac if not.
 // "..." in a line is a pause.
 
-const PAUSE_SECONDS = 0.75;
+const PAUSE_SECONDS = 0.32;
 const PREFERRED_VOICES = ['Samantha'];
 
 const splitPauses = (line) => line.split('...').map((part) => part.trim()).filter(Boolean);
@@ -27,15 +27,15 @@ class Voice {
         return this.usingMac ? null : this.player.loudness;
     }
 
-    /** `onPart` gets the text so far, right when each part starts. */
+    /** `onPart` gets one subtitle, right when each part starts. */
     async say(line, onPart, twoVoices = false) {
-        let shown = '';
+        let started = false;
         for (const part of splitPauses(line)) {
             if (this.stopped) return;
-            if (shown) await wait(PAUSE_SECONDS);
+            if (started) await wait(PAUSE_SECONDS);
             if (this.stopped) return;
-            shown = shown ? `${shown} ${part}` : part;
-            onPart(shown);
+            started = true;
+            onPart(part);
             await this.speak(part, twoVoices);
         }
     }

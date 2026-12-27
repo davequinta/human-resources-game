@@ -1,0 +1,10 @@
+/* Only in the browser version. */
+#simulated { position: fixed; z-index: 5; left: 14px; top: 64px; width: 196px; padding: 12px; border-radius: 12px; background: rgb(11 20 32 / .86); color: var(--cream); font: 14px/1.4 "Gill Sans", "Avenir Next", sans-serif; }
+#simulated strong { display: block; color: #FFBC88; font-size: 15px; }
+#simulated a { color: var(--jelly); }
+#hands { display: grid; gap: 7px; margin-top: 10px; }
+#hands button { padding: 8px 10px; border-radius: 9px; font-size: 14px; touch-action: none; }
+#hands button:active { background: var(--jelly); color: var(--ink); }
+#hands kbd { float: right; font: 12px Menlo, monospace; opacity: .8; }
+body:not([data-screen="connecting"], [data-screen="calling"]) #hands { display: none; }
+[data-screen="bait"] #simulated, [data-screen="breaking-in"] #simulated { top: auto; bottom: 14px; }

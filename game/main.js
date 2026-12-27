@@ -32,8 +32,6 @@ function openWindow() {
 }
 
 app.whenReady().then(async () => {
-    // Camera names are hidden until macOS grants access. This only asks, it does not turn the camera on.
-    if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('camera');
     ipcMain.handle('api-key', () => readApiKey());
     ipcMain.handle('recording', (_event, name, twoVoices) => readRecording(name, twoVoices));
     session.defaultSession.setPermissionRequestHandler(async (contents, permission, respond, details) => {

@@ -2,7 +2,9 @@
 
 You click on a free cruise. It was a trap: aliens parked behind the moon have waited nineteen years for somebody to click, and now you speak for everyone. One of them asks what your smile means, believes you, and tells his whole ship.
 
-This is one call of under two minutes, a prototype to test on people. The mouth reading comes from the [Presage SmartSpectra SDK](https://presagetech.com/docs/smartspectra-sdk).
+The pilot borrowed his entrance from Earth movies. Hold a wink, or press **Keep this one**, to keep a disguise. If you smile during the reveal or while he tries on disguises, he interrupts the routine to ask about your mouth. Otherwise he demonstrates something he saw in a movie and asks you to copy him. Quick retries keep the current shape and eye count.
+
+Choose **Danger** and keep your mouth relaxed for three seconds while he tries to come out of hiding. Choose **Hungry** and send three separate smiles before the kitchens overflow. In Danger he smiles at you just before you win, to make you lose. The retry button skips the introduction and turns the camera back on for a fresh round. The mouth reading comes from the [Presage SmartSpectra SDK](https://presagetech.com/docs/smartspectra-sdk).
 
 ## Run it
 
@@ -20,11 +22,19 @@ Needs an Apple Silicon Mac, Node.js 22 or newer, a camera and internet. No Xcode
 
 ## How it reads a smile
 
-It compares the mouth with your own serious face, measured while he counts your eyes and again whenever you happen to be serious before he asks for a smile. The ship reacts from 20%, 40% and 75% of a big smile. A smile counts when it stays above 40% for 0.4 seconds. These numbers come from one face and need more people.
+It compares the mouth with your own serious face, measured while he counts your eyes and again whenever you happen to be serious before he asks for a smile. The ship reacts from 20%, 40% and 75% of a big smile. A smile counts when it stays above 40% for 0.4 seconds. The scale adapts to the first smile, also when it is too small to count. These numbers come from one face and need more people.
 
-He notices a blink while he counts your eyes, but only if Presage saw one. The story goes on either way.
+While he counts your eyes, he notices a blink if Presage saw one. A sustained difference in eyelid opening counts as a wink. It gives him a single central eye during the count, and keeps a disguise later. Ordinary blinks never pick a disguise. Unclear readings give him two eyes with a neutral message. The estimate uses the same landmarks as the Mac probe and needs real-player validation.
 
 The game says what gesture it saw, never how you feel.
+
+## The browser version
+
+```
+npm run web
+```
+
+Then open http://localhost:8080. It is the same game without a camera, the Presage SDK or an API key: hold Space to smile, W to wink, and press B to blink. It is simulated, and the page says so all the time. `npm run build:web` only builds it, in `dist-web/`.
 
 ## Record the voice
 
@@ -36,12 +46,12 @@ npm run voices -- try <voice id> ...   one sample per voice, in voice-samples/
 npm run voices -- <voice id>           every line, in voice-clips/
 ```
 
-The last one takes about 1,250 characters and needs ffmpeg, which makes a second copy of each line with two voices at once. He talks like that only while he has six eyes. Running it again only records lines that are missing.
+The last one needs ffmpeg, which makes a second copy of each line with two voices at once. He talks like that only while he has six eyes. Running it again only records lines that are missing.
 
 ## Data
 
 - The camera turns on when you press **Answer** and off when the call ends.
-- The game does not save video or readings. **Test notes** on the last screen stay in memory until the next call, and are copied only if you ask.
+- The game does not save video or readings. Test notes stay in memory and are hidden during normal play.
 - It only requests Presage's face readings, not pulse or breathing. SDK telemetry is off.
 - The SDK contacts Presage to check the API key and get its models.
 - The alien's lines are recorded beforehand, so nothing you do is sent to ElevenLabs. Any line without a recording uses one of macOS's own voices.
@@ -55,9 +65,12 @@ The last one takes about 1,250 characters and needs ffmpeg, which makes a second
 | `terminal.js` | The text of the break-in, and how it types itself |
 | `smile.js` | Turns the mouth into a smile size |
 | `scene-3d.js` | Puts the 3D scene on screen, with [Three.js](https://threejs.org) |
-| `alien.js`, `ship.js` | What the alien and the ship look like |
+| `alien.js`, `pilot.js`, `disguises.js`, `ship.js` | What the alien and the ship look like |
 | `motion.js`, `food.js` | How they move, and how the food falls |
 | `face.js` | The camera and Presage |
+| `eyes.js` | Tells a blink from a wink |
+| `build-web.js`, `web/` | The browser version, with a simulated face |
+| `effects.js` | Local Web Audio synthesis and [Kenney CC0 effects](sounds/CREDITS.md) for the ship and player actions |
 | `voice.js`, `clip-player.js` | Say the lines aloud |
 | `make-recordings.js` | Records the lines with ElevenLabs |
 
