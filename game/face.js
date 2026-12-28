@@ -38,7 +38,8 @@ function describe(err) {
 
 /** Reads one face from start() to stop(). Calls back with the mouth, each blink, Presage's hints and errors. */
 class FaceReader {
-    constructor({ onEyes, onMouth, onBlink, onHint, onError }) {
+    constructor({ onLandmarks, onEyes, onMouth, onBlink, onHint, onError }) {
+        this.onLandmarks = onLandmarks;
         this.onMouth = onMouth;
         this.onEyes = onEyes;
         this.onBlink = onBlink;
@@ -92,6 +93,10 @@ class FaceReader {
             this.eyesClosed = !!detected;
         }
         for (const { value } of face.landmarks || []) {
+            if (this.onLandmarks) {
+                this.onLandmarks(value, this.happy);
+                continue;
+            }
             this.onEyes(value);
             const mouth = measureMouth(value);
             if (mouth) this.onMouth({ ...mouth, happy: this.happy });

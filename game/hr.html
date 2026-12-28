@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; style-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:"
+        />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Human Resources</title>
+        <link rel="stylesheet" href="hr/style.css" />
+    </head>
+    <body>
+        <header>
+            <strong><i></i>ORBIT <small>OS</small></strong
+            ><span id="chapter"></span><button id="notes">Field Notes</button
+            ><button id="settings">Settings</button><span id="clock"></span>
+        </header>
+        <section id="desktop">
+            <nav aria-label="Desktop" id="apps"></nav>
+            <main>
+                <div class="bar"><b id="title"></b><button id="hide" aria-label="Minimize">—</button></div>
+                <article id="page"></article>
+            </main>
+            <footer>ORBIT WORKSTATION &nbsp; / &nbsp; PERSONAL EDITION</footer>
+        </section>
+        <section id="call" hidden>
+            <div id="screens">
+                <div id="remote">
+                    <canvas id="scene"></canvas>
+                    <canvas class="portrait" id="double" width="640" height="480" hidden></canvas>
+                    <span class="tag" id="name"></span>
+                    <div id="badge" hidden>
+                        <div class="pass">
+                            <strong>STATIONERY &amp; CO.</strong>
+                            <canvas id="headshot" width="420" height="340"></canvas>
+                            <b>DR. ZEK</b>
+                            <small id="position"></small>
+                            <div class="barcode"></div>
+                            <small>SCRANTON &nbsp; • &nbsp; 000014</small>
+                        </div>
+                    </div>
+                    <span id="cue" hidden></span>
+                </div>
+                <div id="office" hidden>
+                    <canvas class="portrait" id="robin" width="640" height="480"></canvas
+                    ><span class="tag">Robin · Personnel</span>
+                </div>
+                <aside>
+                    <video id="video" muted playsinline hidden></video
+                    ><canvas id="avatar" width="320" height="240"></canvas><b id="readout"></b
+                    ><progress id="hold" max="1" value="0"></progress>
+                </aside>
+                <div id="tools">
+                    <b id="mode"></b><button id="discard" hidden>Forget replay</button
+                    ><button id="leave">Leave</button>
+                </div>
+                <div id="signal" hidden></div>
+            </div>
+            <div id="script">
+                <div id="speaker"></div>
+                <h2 id="line" aria-live="polite"></h2>
+                <p id="hint"></p>
+                <div id="advance" hidden>
+                    <button id="pace">Pause dialogue</button><progress id="lineTime" max="1"></progress><button id="next">Next ›</button>
+                </div>
+                <div id="actions"></div>
+                <div id="time" hidden><progress id="timer" max="1"></progress><b id="seconds"></b></div>
+                <div id="keys" hidden></div>
+            </div>
+        </section>
+        <dialog id="dialog">
+            <div class="bar"><b id="subject"></b><button id="close">Close</button></div>
+            <article id="detail"></article>
+        </dialog>
+        <script src="dist/hr.js"></script>
+    </body>
+</html>

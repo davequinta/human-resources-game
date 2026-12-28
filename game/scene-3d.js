@@ -2,10 +2,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Motion, mix } from './motion';
-import { FoodPile, KINDS } from './food';
 import { Encounter } from './encounter';
-import { Alien } from './alien';
-import { Ship, FoodView } from './ship';
+import { Visitor } from './inspection/visitor';
+import { Ship } from './ship';
 
 const NIGHT = '#0B1420';
 const PANEL = 176;           // screen pixels at the bottom kept for subtitles and buttons
@@ -15,8 +14,9 @@ const ALIEN_Y = 1.72;
 const MAX_PIXEL_RATIO = 1.75;
 
 class Scene {
-    constructor(canvas, calm) {
+    constructor(canvas, calm, Actor = Visitor, panel = PANEL) {
         this.canvas = canvas;
+        this.panel = panel;
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
         this.renderer.setClearColor(NIGHT);
         this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -31,11 +31,10 @@ class Scene {
         this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
 
         this.motion = new Motion(calm);
-        this.pile = new FoodPile();
-        this.alien = new Alien();
+        this.alien = new Actor();
         this.ship = new Ship();
-        this.food = new FoodView(this.pile.max);
-        this.world.add(this.ship.root, this.alien.root, this.food.root);
+        this.world.add(this.ship.root, this.alien.root);
+        this.alien.decorate?.(this.world);
         this.addLights();
         this.lastT = null;
         this.size = '';
@@ -46,7 +45,6 @@ class Scene {
     warmUp() {
         const { v } = this.motion;
         Object.assign(v, { power: 1, light: 1, extraEyes: [1, 1, 1, 1], lamp: 1, alarm: 1, doors: 0.5, shield: 0.5, trays: 1, blink: 0.5 });
-        this.pile.items = Array.from({ length: KINDS }, (_, kind) => ({ x: 0, y: 1, z: 1, r: 0.2, spinX: 0, spinZ: 0, turn: 0, kind }));
         this.encounter.draw(this.renderer, 0, 0, 0, true);
         this.show(0);
         this.reset();
@@ -61,22 +59,21 @@ class Scene {
             this.lights.push({ light, intensity, inDark });
             return light;
         };
-        const key = add(new THREE.DirectionalLight('#FFF1DC', 1), 2.3, [-3, 6.5, 5.5]);
+        const key = add(new THREE.DirectionalLight('#FFDCBD', 1), 2.6, [-4, 5.3, 4.6]);
         key.castShadow = true;
         key.shadow.mapSize.set(1024, 1024);
         key.shadow.radius = 5;
         key.shadow.bias = -0.0006;
         key.shadow.normalBias = 0.03;
         Object.assign(key.shadow.camera, { left: -3.4, right: 3.4, top: 4.4, bottom: -3.2, near: 1, far: 16 });
-        add(new THREE.HemisphereLight('#BDEBE6', '#17404A', 1), 0.75, [0, 5, 0]);
+        add(new THREE.HemisphereLight('#ABCBF9', '#312640', 1), 0.32, [0, 5, 0]);
         // From the window, to draw the floating eye casings.
-        add(new THREE.PointLight('#A6E4F2', 1, 7, 1.5), 9, [0.9, 3.3, -1.5], 0.7);
-        add(new THREE.PointLight('#7FF0D8', 1, 4, 1.4), 1.6, [0, 0.3, 0.2]);
+        add(new THREE.PointLight('#88CDFF', 1, 6, 1.8), 21, [1.4, 3.4, -1.4], 0.7);
+        add(new THREE.PointLight('#75EFD9', 1, 4, 1.65), 1.45, [0.15, 0.6, 1.55]);
     }
 
     reset() {
         this.motion.reset();
-        this.pile.reset();
         this.lastT = null;
     }
 
@@ -90,7 +87,7 @@ class Scene {
         this.size = size;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
         renderer.setSize(width, height, false);
-        const visible = Math.max(120, height - PANEL);
+        const visible = Math.max(120, height - this.panel);
         const tall = Math.max(VIEW.minHeight, VIEW.width * visible / width);
         camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tall / 2 / VIEW.distance));
         camera.aspect = width / visible;
@@ -103,7 +100,7 @@ class Scene {
         const dt = this.lastT === null ? 0 : Math.min(0.033, t - this.lastT);
         this.lastT = t;
         this.motion.update(state, t, dt);
-        this.pile.update(state && state.tracking !== false && state.word === 'hungry' ? state.level : 0, dt);
+        this.alien.cue = state;
         this.show(t);
     }
 
@@ -112,25 +109,23 @@ class Scene {
         const { v, calm } = this.motion;
         if (v.inDark) {
             const closing = this.motion.wasPose === 'blinking' ? Math.min(1, v.blink * 1.12) : 0;
-            this.encounter.draw(this.renderer, t - this.motion.calledAt, v.scan, closing, calm, v.extras, 0, null, null, v.single);
+            this.encounter.draw(this.renderer, t - this.motion.calledAt, v.scan, closing, calm, v.extras, 0, null, null, v.single, v.grin);
             return;
         }
         const alienY = ALIEN_Y + v.bob;
-        this.alien.root.position.set(v.shake, alienY - 1.78 * v.duck, v.near * 0.42);
+        this.alien.root.position.set(v.shake, alienY - .035 - 1.78 * v.duck, v.near * 0.24);
         this.alien.update(v, t, calm);
         this.ship.update(v, t, alienY);
-        this.food.update(this.pile.items);
 
         for (const { light, intensity, inDark } of this.lights) {
             light.intensity = intensity * v.power * mix(inDark, 1, v.light) * mix(1, 0.6, v.lamp) * mix(1, 0.7, v.shield);
         }
-        this.world.environmentIntensity = 0.42 * v.power * mix(0.07, 1, v.light) * mix(1, 0.5, v.lamp);
+        this.world.environmentIntensity = 0.42 * v.power * mix(0.07, .56, v.light) * mix(1, 0.5, v.lamp);
         this.ship.root.visible = v.power > 0.01;
-        this.food.root.visible = v.power > 0.01;
 
         // The camera breathes a little, so the room feels deep.
         const drift = calm ? 0 : 1;
-        const zoom = 1 + v.reveal * (calm ? 0 : 0.55) - v.shield * 0.08;
+        const zoom = (this.alien.zoom || 1.095) + v.reveal * (calm ? 0 : 0.55) - v.shield * 0.08;
         if (Math.abs(this.camera.zoom - zoom) > 0.0001) {
             this.camera.zoom = zoom;
             this.camera.updateProjectionMatrix();
@@ -139,8 +134,8 @@ class Scene {
         this.camera.lookAt(0, VIEW.y, 0);
         this.renderer.render(this.world, this.camera);
         if (v.reveal > 0 && v.power > 0.01) {
-            this.encounter.draw(this.renderer, t - this.motion.calledAt, 0, 0, calm, false,
-                1 - v.reveal, this.alien.eyes, this.camera, v.single);
+            this.encounter.draw(this.renderer, t - this.motion.calledAt, 0, 0, calm, true,
+                Math.max(.0001, 1 - v.reveal), this.alien.eyes, this.camera, v.single, this.alien.cue?.openingGrin ?? 1);
         }
     }
 }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One of Us Is Human</title>
+<link rel="stylesheet" href="inspection/style.css">
+</head>
+<body data-screen="intro">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header>
+  <span class="tag"><i></i> Earth return bureau</span>
+  <span id="source">Case 01 / Luna</span>
+  <button id="quit" hidden>Leave</button>
+</header>
+<section id="intro">
+  <p class="kicker">Incident report &nbsp; / &nbsp; 0001</p>
+  <h1>One of Us Is <em>Human</em></h1>
+  <p id="pitch">You were abducted by accident. Now he wants your place on Earth.</p>
+  <div class="buttons">
+    <button id="live" class="primary" hidden>Start with camera</button>
+    <button id="sim">Play simulated</button>
+  </div>
+  <select aria-label="Camera" id="camera" hidden></select>
+  <p class="fine" id="consent"></p>
+  <p role="alert" id="error"></p>
+</section>
+<aside id="inspector" hidden>
+  <div class="lens"><div class="iris"></div></div>
+  <span>Inspector</span>
+</aside>
+<aside id="self" hidden>
+  <video id="video" muted playsinline aria-label="Your camera"></video>
+  <canvas id="avatar" width="200" height="176" aria-label="Simulated face"></canvas>
+  <div id="readout"></div>
+  <progress id="hold" aria-label="Hold gesture" max="1" value="0" hidden></progress>
+</aside>
+<main id="stage" hidden>
+  <div id="diagram"></div>
+  <div class="bar"><span id="speaker"></span><span id="chapter"></span></div>
+  <h2 id="line" aria-live="polite"></h2>
+  <p id="hint"></p>
+  <div id="actions" class="buttons">
+    <button id="reset">Start over</button>
+    <button class="primary" id="keep">Lock greeting</button>
+  </div>
+  <div id="time" hidden><progress id="clock" max="1" value="1"></progress><span id="seconds"></span></div>
+  <div id="hands" hidden></div>
+</main>
+<section id="end" hidden>
+  <p class="kicker">Earth return bureau &nbsp; / &nbsp; Your classification</p>
+  <div id="stamp"></div>
+  <h2 id="decision"></h2>
+  <p id="replay"></p>
+  <div class="buttons">
+    <button id="menu">Main menu</button>
+    <button id="again" class="primary">Play again</button>
+  </div>
+</section>
+<script src="dist/inspection.js"></script>
+</body>
+</html>

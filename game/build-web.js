@@ -9,7 +9,7 @@ const { allParts, clipName } = require('./recordings');
 const { voiceFolder, CLIPS_FOLDER, CURRENT_VOICE } = require('./read-recording');
 
 const OUT = path.join(__dirname, 'dist-web');
-const REPO = 'https://github.com/davequinta/a-smile-means';
+const REPO = 'https://github.com/davequinta/human-resources-game';
 const PORT = 8080;
 
 const PANEL = `<aside id="simulated">

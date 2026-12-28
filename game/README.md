@@ -1,3 +1,21 @@
+# Human Resources • current entry
+
+Electron loads [hr.html](hr.html) through main.js. Run `npm start` from game. The native build bundles [hr/renderer.js](hr/renderer.js) into dist/hr.js. The browser simulation (`npm run web`, port 8090) builds into dist/hr-web. Use `npm run build:web` after edits to refresh an already running local server.
+
+[Story](hr/story.js) owns chapter transitions, reaction windows, and results. [Desktop](hr/desktop.js) owns the save and apps. [Zek](hr/zek.js) adapts the older Alien mesh and costume rig. [Avatar](hr/avatar.js) draws the 3D candidate and Robin with [pose blending](hr/acting.js) over cached [office backgrounds](hr/office.js). [Replay](hr/portraits.js) manages the temporary camera frames separately. Shared camera input uses face.js, inspection/gestures.js and smile.js. [Tests](test/hr.test.js) include all seven routes. Run `npm test` here.
+
+The legacy voices command targets a different game. Human Resources uses captions and existing local effects only. See [English line inventory](../docs/human-resources-lines.md).
+
+## Archived prototypes
+
+The references below describe previous launches, not the current entry.
+
+# One of Us Is Human
+
+This branch launches [one.html](one.html). Run `npm start` with the usual Mac setup below, or `npm run web` for a local simulation. Both use the same [inspection rules](inspection/story.js) and [gesture detector](inspection/gestures.js). The gameplay, new English lines, privacy and controls are covered in the [prototype notes](../docs/game-design.md). The original game files remain for reference. No voice generation is needed.
+
+### Original game archive
+
 # A Smile Means ___
 
 You click on a free cruise. It was a trap: aliens parked behind the moon have waited nineteen years for somebody to click, and now you speak for everyone. One of them asks what your smile means, believes you, and tells his whole ship.

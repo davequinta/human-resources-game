@@ -1,9 +1,12 @@
 'use strict';
 const path = require('path');
 const { app, BrowserWindow, ipcMain, screen, session, systemPreferences } = require('electron');
-const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
+const { bindSmartSpectraIpc, SmartSpectraSDK } = require('@smartspectra/node-sdk/main');
 const { readApiKey } = require('./api-key');
 const { readRecording } = require('./read-recording');
+const { finishSessionsBeforeQuit } = require('./quit');
+
+finishSessionsBeforeQuit(app, SmartSpectraSDK);
 
 function openWindow() {
     const win = new BrowserWindow({
@@ -14,9 +17,9 @@ function openWindow() {
         minWidth: 900,
         minHeight: 620,
         backgroundColor: '#0B1420',
-        title: 'A Smile Means ___',
+        title: 'Human Resources',
         webPreferences: {
-            preload: path.join(__dirname, 'dist', 'preload.js'),
+            preload: path.join(__dirname, 'dist', 'inspection-preload.js'),
             contextIsolation: true,
             sandbox: true,
             nodeIntegration: false,
@@ -25,10 +28,38 @@ function openWindow() {
         },
     });
     bindSmartSpectraIpc(win);
+    // Keep the native event loop alive until the renderer has awaited SDK.stop().
+    // beforeunload alone cannot delay process teardown for an asynchronous drain.
+    let closing = false, drained = false, watchdog;
+    function finishClose() {
+        if (drained || win.isDestroyed()) return;
+        drained = true;
+        clearTimeout(watchdog);
+        win.close();
+    }
+    function onDrained(event) {
+        if (closing && event.sender === win.webContents) setImmediate(finishClose);
+    }
+    ipcMain.on('call-drained', onDrained);
+    win.once('closed', () => {
+        clearTimeout(watchdog);
+        ipcMain.removeListener('call-drained', onDrained);
+    });
+    win.on('close', (event) => {
+        if (drained || win.webContents.isCrashed() || !win.webContents.getURL()) return;
+        event.preventDefault();
+        if (closing) return;
+        closing = true;
+        watchdog = setTimeout(finishClose, 15000);
+        win.webContents.send('close-call');
+    });
     // Only ever shows its own page, so nothing remote inherits the camera grant.
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-    win.webContents.on('will-navigate', (event) => event.preventDefault());
-    win.loadFile(path.join(__dirname, 'index.html'));
+    win.webContents.on('will-navigate', (event) => {
+        // Reset saved game reloads the page to start clean.
+        if (event.url !== win.webContents.getURL()) event.preventDefault();
+    });
+    win.loadFile(path.join(__dirname, 'hr.html'));
 }
 
 app.whenReady().then(async () => {

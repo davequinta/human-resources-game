@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mix } from './motion';
 import { KINDS } from './food';
 
-const COLOR = { wall: '#1D4650', rib: '#2F6E78', metal: '#3D7F8A', dark: '#14323B', glow: '#8FF0DC', alarm: '#FF5A45', shield: '#9FE8F2', lampOff: '#6E2F32' };
+const COLOR = { wall: '#0B1827', rib: '#263F52', metal: '#3A5265', dark: '#14323B', glow: '#8FF0DC', alarm: '#FF5A45', shield: '#9FE8F2', lampOff: '#6E2F32' };
 const FOOD_COLORS = ['#EFA22F', '#EFC67E', '#DD6B3A', '#DE5F82', '#A98AD8'];
 const WINDOW = { y: 3.15, z: -2.75, radius: 1.62 };
 const ROOM_RADIUS = 3.6;
@@ -120,7 +120,7 @@ class Ship {
             stretched.add(arc);
             root.add(stretched);
         }
-        const floor = mesh(new THREE.CylinderGeometry(8, 8, 0.16, 96), paint('#24535D', { roughness: 0.62, metalness: 0.2 }), [0, -0.08, 0]);
+        const floor = mesh(new THREE.CylinderGeometry(8, 8, 0.16, 96), paint('#12202D', { roughness: 0.62, metalness: 0.2 }), [0, -0.08, 0]);
         root.add(floor);
         // The pad he floats over.
         const pad = mesh(new THREE.CylinderGeometry(1.2, 1.32, 0.07, 72), paint(COLOR.dark, { roughness: 1, metalness: 0 }), [0, 0.03, 0]);
@@ -276,8 +276,9 @@ class Ship {
         const lit = v.power * mix(0.3, 1, v.light);
         this.ring.material.color.set(COLOR.glow).lerp(new THREE.Color(COLOR.alarm), v.lamp).multiplyScalar(lit * (0.75 + 0.25 * Math.sin(t * 1.5)));
         this.buttons.forEach(({ light, color }, i) => light.material.color.copy(color).multiplyScalar(lit * (Math.sin(t * (0.5 + (i % 5) * 0.21) + i * 2.1) > -0.2 ? 1 : 0.16)));
+        this.earth.visible = this.moon.visible = false;
         this.earth.rotation.set(0.35, t * 0.12, 0.2);
-        this.earthGlow.material.opacity = 0.5 * lit * (1 - v.doors);
+        this.earthGlow.material.opacity = 0.09 * lit * (1 - v.doors);
         this.space.visible = v.power > 0.02 && v.doors < 0.995;
         this.stars.material.opacity = v.power;
         this.space.children[0].material.color.set('#060E1A').multiplyScalar(v.power);

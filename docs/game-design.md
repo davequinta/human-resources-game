@@ -1,6 +1,57 @@
+# Human Resources • playable version
+
+The live entry is [game/hr.html](../game/hr.html). [Story source](../game/hr/story.js) · [English subtitles](human-resources-lines.md)
+
+1. **The Application.** Apply from the fictional Mail app, inspect the résumé and choose a camera or clearly labeled simulation. No call is sent to another person.
+2. **First Contact.** The six eyes open in darkness for 3.6 seconds before dialogue. Blink to answer or use the button. Rate Zek. Tilt to select a movie disguise early or watch the full set of three. Pick one, browse the other set or let him keep his natural body. The choice carries through training and disguise faults. The initial set rotates after a completed run. [Simulated frames](screenshots/first-contact.jpg).
+3. **Human Resources.** Demonstrate a smile, tilt, jaw opening and sustained eye closure in any order. Hold briefly, then relax. Correct, endorse or retry each discovery. The mirror allows unrestricted practice and revision. Field Notes tracks your advice.
+4. **Employee Training.** Learn why Scranton matters. Coach Zek, demonstrate a smile and release it when his tie lights up. The optional local replay borrows a short sample only after consent. The avatar provides a fallback. A chapter restart never needs old frames.
+5. **The Interview.** A scheduled call follows your coaching. Tilt to test facial sync. In the six-second joke window, wait two seconds for the punchline, then hold a smile for 0.4 seconds. An earlier sustained smile counts as premature. The disguise always slips. A demonstrated flaw takes priority, otherwise the teeth or neck fail. Cover, restore with a gesture or reveal. Stay composed for five seconds on the private channel. For the badge, smile for 0.4 seconds, then relax for 0.35 seconds. Keep your mouth relaxed until the eight-second timer ends. One failed photo can be retaken. Only the generated actor appears on the card. Losing tracking pauses progress. Conversations advance automatically with optional manual controls.
+6. **Performance Review.** Robin announces the decision, Zek reacts and pays in paper. A failed photo means Rejected or Exposed. With a clean photo, covering spare eyes earns Internal transfer. A referral hires the consultant. Revealing the disguise leads to Corporate alien with the Moon pitch or Exposed otherwise. For a standard hire, land the joke, stay composed or restore the disguise. A management pitch with all four points (listen, Excel, joke, composure) earns Overqualified. Retry the interview from the report or replay through Calendar. Files lists unlocked decisions.
+
+The app stores progress at chapter boundaries. Replaying replaces later checkpoints when tracking starts. Reset clears the local game and camera selection. See the root README for consent and simulation limits.
+
+## Historical versions
+
+The following designs and commands belong to earlier prototypes.
+
+# One of Us Is Human
+
+The playable prototype on `one-of-us` starts from `game/one.html`. The source for this story and all dialogue is [inspection/story.js](../game/inspection/story.js). Instructions, error messages and input controls live in [inspection/renderer.js](../game/inspection/renderer.js). Dialogue appears as English subtitles. Existing sound effects mark the reveal, inspection and verdicts. There are no spoken lines. [Dialogue and timing sheet](inspection-lines.md).
+
+The visitor is a procedural Three.js character. The vertex shader deforms a single head mesh around the jaw, eyelids and mouth. The material adds skin variation, lip color and teeth. Separate corneas have animated pupils and irises. The opening projects both 3D eye positions onto the dark overlay before fading it out.
+
+## The inspection
+
+1. The inspector expects one human. The pilot pressed collect instead of observe. During contact he echoes the first detected blink with two awkward delayed attempts. The story continues if no blink is reported.
+2. Teach two or three moves. A smile, head tilt in either direction, open mouth or sustained eye closure can count. Hold each for about half a second and relax before the next one. Check the labels, then lock the greeting or start over. A learned grin lingers in the dark. If the greeting contains no smile the alien invents one during the reveal.
+3. The violet pilot repeats the sequence with animated eyes, jaw, tilt and mouth. Brows, ears and nose appear in stages. The 3D face borrows the smile size and tilt direction from the last example of each when available. It does not reconstruct facial identity.
+4. The inspector appears. In practice, repeat the gold move in Figure 1. Let the pilot catch up. A mismatch invites another attempt.
+5. The diagram disappears. The pilot preempts the player, adding one move absent from the greeting. Repeat only the original sequence from memory within 14 seconds. Scoring compares length and order. Tilt direction, gesture strength and speed are not part of the score.
+6. The inspector asks whether the other passenger is human. A smile held for 0.4 seconds counts as yes. Stay relaxed for six seconds to answer no. The pilot grins wider and accidentally opens his extra eyes.
+
+| Original repeated | Final smile | Stamp | Result |
+| --- | --- | --- | --- |
+| Yes | No | HUMAN | You return alone |
+| Yes | Yes | BOTH HUMAN | Both return to your house |
+| No | Yes | ALIEN | The pilot takes your place |
+| No | No | DENIED | Neither returns |
+
+The inspector's stamp is a fictional travel decision based on gameplay. No emotion or honesty is inferred.
+
+## Signals and limitations
+
+[Camera input](../game/face.js) supplies facial landmarks, the expression score used for a neutral reference, and blink events. [The detector](../game/inspection/gestures.js) uses the existing SmileMeter and relative eyelid opening. It estimates tilt from the 2D eye line and mouth opening from lip separation divided by eye span. Thresholds need live validation. Look forward with eyes open for calibration. Strong head turns, speech and squinting can produce ambiguous readings. A short blink does not count as a deliberate eye closure.
+
+Missing or invalid samples pause the encounter, reset partial holds and preserve completed moves. Initial setup times out after 35 seconds. Leave stops capture. No images or learned greeting are written to disk. [Simulated input](../game/inspection/simulation.js) supplies synthetic points to the same detector. The browser build excludes the camera module and does not use Presage. The simulation cannot validate recognition with real people.
+
+## Original game archive
+
+The remaining document describes the previous release branch. Danger, Hungry, the cruise and the wardrobe are not part of the inspection.
+
 # Game design
 
-What is in [`game/`](../game) today. The lines are in `game/story.js`, which is the source.
+Previous game on `mac-game`. The lines are in `game/story.js`, which is the source.
 
 ## In one sentence
 

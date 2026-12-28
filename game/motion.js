@@ -54,6 +54,7 @@ class Motion {
         this.calledAt = null;
         this.unmaskAt = null;
         this.v = {
+            human: 0, grin: 0, imitation: 0, jaw: 0,
             slime: 0, retro: 0, visitor: 0, beacon: 0, hive: 0, power: 0, light: 0, inDark: false, reveal: 0, duck: 0, lamp: 0, alarm: 0, doors: 0, shield: 0, trays: 0, joy: 0, fear: 0, talk: 0,
             corners: [0, 0], blush: 0, lookX: 0, lookY: 0, scan: 0, lids: 0, blink: 1, extraEyes: Array(EXTRA_EYES).fill(0),
             bob: 0, stretch: 0, near: 0, turn: 0, tilt: 0, nod: 0, wobble: 0, shake: 0,
@@ -101,6 +102,10 @@ class Motion {
 
         this.moveBody(s, t, dt);
         this.moveEyes(s, hungry, t, dt);
+        v.human = ease(v.human, s.human || 0, 5, dt);
+        v.grin = ease(v.grin, Math.max(s.grin || 0, s.mimic || 0), 12, dt);
+        v.imitation = ease(v.imitation, s.gesture === 'tilt' ? 0.46 * s.tiltSign : 0, 10, dt);
+        v.jaw = ease(v.jaw, s.gesture === 'open' ? 1 : 0, 12, dt);
         this.copySmile(s, t, dt);
     }
 
@@ -155,7 +160,7 @@ class Motion {
         const blinking = t > this.blinkAt ? Math.sin(clamp((t - this.blinkAt) / BLINK_SECONDS) * Math.PI) : 0;
         if (t - this.calledAt < WAKE_SECONDS) v.blink = 1; // all the eyes open at once
         else if (s.pose === 'blinking') v.blink = ease(v.blink, 1, 14, dt); // his first try takes effort
-        else if (s.eyes === 6) v.blink = ease(v.blink, 0, 10, dt); // with six eyes he does not know how
+        else if (s.eyes === 6 || s.performing) v.blink = ease(v.blink, 0, 10, dt); // with six eyes he does not know how
         else v.blink = Math.max(blinking, ease(v.blink, 0, 18, dt));
         v.lids = ease(v.lids, (LIDS[s.pose] || 0.04) * (1 - v.fear), 9, dt);
     }
@@ -169,7 +174,7 @@ class Motion {
             // Once it means Danger, he does not dare copy it.
             if (s.pose === 'copying' && s.word !== 'danger') lift = clamp(sizeBefore(delay) / 100, 0, 1.5) * COPY_SHARES[i];
             // The exception: he tries to win the round by making the player laugh.
-            if (s.pose === 'taunting') lift = 1.5;
+            if (s.pose === 'taunting') lift = s.taunt == null ? 1.5 : 0.22 + 1.48 * s.taunt;
             if (s.pose === 'demonstrating') lift = 1.1 * COPY_SHARES[i];
             if (s.pose === 'showing' || s.pose === 'smiling') lift = s.hisSmile * COPY_SHARES[i];
             this.v.corners[i] = ease(this.v.corners[i], lift, 9, dt);
